@@ -1,4 +1,5 @@
 import io
+import math
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -58,7 +59,7 @@ st.markdown(
     [data-testid="stPopover"] li,
     [data-baseweb="popover"] li,
     [data-baseweb="popover"] div,
-    [data-baseweb="popover"] span {
+    [data-testid="stPopover"] span {
         color: #0F172A !important;
         font-size: 1.08rem !important;
         font-weight: 600 !important;
@@ -86,7 +87,7 @@ st.markdown(
     .hero-banner {
         background: linear-gradient(125deg, #071A34 0%, #1E40AF 52%, #0284C7 100%);
         border-radius: 18px;
-        padding: 2.1rem 2.5rem;
+        padding: clamp(1.2rem, 2.5vw, 2.1rem) clamp(1.3rem, 3vw, 2.5rem);
         margin-bottom: 1.4rem;
         box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
         border: 1.5px solid rgba(125, 211, 252, 0.42);
@@ -95,16 +96,16 @@ st.markdown(
         display: inline-block;
         background: linear-gradient(90deg, #38BDF8 0%, #60A5FA 100%);
         color: #061326;
-        font-size: 1rem;
+        font-size: clamp(0.82rem, 1.1vw, 1rem);
         font-weight: 900;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        padding: 0.4rem 1rem;
+        padding: 0.35rem 0.9rem;
         border-radius: 999px;
-        margin-bottom: 0.8rem;
+        margin-bottom: 0.7rem;
     }
     .hero-title {
-        font-size: 3.1rem;
+        font-size: clamp(1.7rem, 3.2vw, 3.1rem);
         font-weight: 900;
         color: #FFFFFF !important;
         margin: 0;
@@ -113,16 +114,16 @@ st.markdown(
         text-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
     }
     .hero-subtitle {
-        font-size: 1.28rem;
+        font-size: clamp(1rem, 1.4vw, 1.28rem);
         color: #E0F2FE !important;
-        margin: 0.65rem 0 0 0;
+        margin: 0.6rem 0 0 0;
         font-weight: 500;
     }
 
     /* Semáforo de situación epidemiológica */
     .semaforo-box {
         border-radius: 16px;
-        padding: 1.45rem 1.7rem;
+        padding: clamp(1rem, 2vw, 1.45rem) clamp(1.1rem, 2.2vw, 1.7rem);
         margin-bottom: 1.4rem;
         display: flex;
         align-items: center;
@@ -133,7 +134,7 @@ st.markdown(
         border: 1.5px solid rgba(255, 255, 255, 0.25);
     }
     .semaforo-titulo {
-        font-size: 1.42rem;
+        font-size: clamp(1.12rem, 1.5vw, 1.42rem);
         font-weight: 900;
         margin: 0;
         line-height: 1.3;
@@ -141,49 +142,54 @@ st.markdown(
         letter-spacing: -0.01em;
     }
     .semaforo-detalle {
-        font-size: 1.16rem;
+        font-size: clamp(0.96rem, 1.2vw, 1.16rem);
         margin: 0.38rem 0 0 0;
         line-height: 1.42;
     }
     .semaforo-pill {
         font-weight: 900;
-        font-size: 1.2rem;
-        padding: 0.55rem 1.25rem;
+        font-size: clamp(0.95rem, 1.2vw, 1.2rem);
+        padding: 0.5rem 1.15rem;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.2);
         border: 1.5px solid rgba(255, 255, 255, 0.35);
         white-space: nowrap;
     }
 
-    /* Tarjetas KPI grandes y llamativas */
+    /* Tarjetas KPI adaptables al tamaño de la ventana */
     .kpi-card {
         background-color: #FFFFFF;
         border: 1.5px solid #CBD5E1;
         border-radius: 16px;
-        padding: 1.25rem 1.45rem;
-        height: 142px;
+        padding: clamp(0.9rem, 1.4vw, 1.25rem) clamp(0.95rem, 1.5vw, 1.45rem);
+        min-height: 126px;
+        height: auto;
+        gap: 0.35rem;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+        overflow-wrap: break-word;
     }
     .kpi-label {
-        font-size: 1.05rem;
+        font-size: clamp(0.78rem, 1vw, 1.02rem);
         font-weight: 900;
         color: #1E293B;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
+        line-height: 1.2;
     }
     .kpi-value {
-        font-size: 2.65rem;
+        font-size: clamp(1.55rem, 2.5vw, 2.65rem);
         font-weight: 900;
         color: #0F172A;
-        line-height: 1.05;
+        line-height: 1.08;
     }
     .kpi-sub {
-        font-size: 0.98rem;
+        font-size: clamp(0.78rem, 0.95vw, 0.96rem);
         font-weight: 700;
         color: #475569;
+        line-height: 1.25;
     }
     .kpi-accent-blue { border-top: 6px solid #2563EB; background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 38%); }
     .kpi-accent-teal { border-top: 6px solid #0D9488; background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 38%); }
@@ -192,7 +198,7 @@ st.markdown(
 
     /* Títulos de sección grandes */
     .section-title {
-        font-size: 1.8rem;
+        font-size: clamp(1.2rem, 1.8vw, 1.8rem);
         font-weight: 900;
         color: #FFFFFF;
         margin-top: 1.85rem;
@@ -204,35 +210,40 @@ st.markdown(
         letter-spacing: -0.01em;
     }
 
-    /* Cuadrados amplios y proporcionados a la izquierda para igualar la altura de la tabla */
+    /* Cuadrados amplios y adaptables a la izquierda */
     .zona-tall-card {
         border-radius: 15px;
-        padding: 1.15rem 1.3rem;
-        height: 184px;
+        padding: clamp(0.85rem, 1.3vw, 1.15rem) clamp(0.9rem, 1.4vw, 1.3rem);
+        min-height: 155px;
+        height: auto;
+        gap: 0.3rem;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         border: 1.5px solid rgba(15, 23, 42, 0.14);
         border-left: 9px solid #64748B;
         box-shadow: 0 8px 18px rgba(0, 0, 0, 0.26);
+        overflow-wrap: break-word;
     }
     .zona-tall-label {
-        font-size: 1.02rem;
+        font-size: clamp(0.8rem, 1vw, 1.02rem);
         font-weight: 900;
         text-transform: uppercase;
         color: #0F172A;
         letter-spacing: 0.03em;
+        line-height: 1.2;
     }
     .zona-tall-num {
-        font-size: 2.85rem;
+        font-size: clamp(1.7rem, 2.7vw, 2.85rem);
         font-weight: 900;
         color: #0F172A;
-        line-height: 1.05;
+        line-height: 1.08;
     }
     .zona-tall-sub {
-        font-size: 0.96rem;
+        font-size: clamp(0.8rem, 0.95vw, 0.96rem);
         font-weight: 700;
         color: #334155;
+        line-height: 1.2;
     }
 
     /* Ocultar menú de 3 puntitos y barra flotante en encabezados/tablas */
@@ -254,10 +265,17 @@ st.markdown(
         box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
     }
     [data-testid="stDownloadButton"] button {
-        font-size: 1.12rem !important;
+        background: linear-gradient(90deg, #0284C7 0%, #1D4ED8 100%) !important;
+        color: #FFFFFF !important;
+        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        font-size: 1.08rem !important;
         font-weight: 800 !important;
         padding: 0.7rem 1.2rem !important;
         border-radius: 10px !important;
+        width: 100%;
+    }
+    [data-testid="stDownloadButton"] button:hover {
+        filter: brightness(1.08);
     }
 
     .footer-institucional {
@@ -292,6 +310,28 @@ def _limpiar_numero(serie: pd.Series) -> pd.Series:
         serie = serie.astype(str).str.replace(",", ".", regex=False).str.strip()
         serie = serie.replace({"": None, "nan": None, "None": None})
     return pd.to_numeric(serie, errors="coerce")
+
+
+def _calcular_escala_eje_y(max_valor: float) -> tuple[int, int]:
+    """Devuelve (techo_eje_y, paso_dtick) adaptado al tamaño real de los datos."""
+    valor = max(float(max_valor or 0.0), 1.0)
+    con_margen = valor * 1.18
+
+    if con_margen <= 15:
+        paso = 2
+    elif con_margen <= 30:
+        paso = 5
+    elif con_margen <= 80:
+        paso = 10
+    elif con_margen <= 200:
+        paso = 25
+    elif con_margen <= 500:
+        paso = 50
+    else:
+        paso = int(math.ceil((con_margen / 8.0) / 50.0) * 50)
+
+    techo = int(math.ceil(con_margen / paso) * paso)
+    return max(techo, paso * 3), paso
 
 
 @st.cache_data(ttl=600)
@@ -340,7 +380,7 @@ def construir_canal_endemico(
     col_patologia: str,
     ventana_anios: int = 5,
 ) -> pd.DataFrame:
-    """Calcula Q1, Q2, Q3, zonas apiladas y clasificación endémica para anio_objetivo."""
+    """Calcula Q1, Q2, Q3 y zonas encimadas: Éxito=Q1, Seguridad=Q1+Q2, Alerta=Q1+Q2+Q3."""
     anios_previos = list(range(anio_objetivo - ventana_anios, anio_objetivo))
     hist = df_registro[df_registro["Anio"].isin(anios_previos)][["Semana", col_patologia]].rename(
         columns={col_patologia: "Casos_Hist"}
@@ -352,14 +392,26 @@ def construir_canal_endemico(
 
     base_semanas = pd.DataFrame({"Semana": list(range(1, 53))})
 
+    def _umbrales_semana(serie: pd.Series) -> pd.Series:
+        vals = sorted(pd.to_numeric(serie, errors="coerce").dropna().tolist())
+        n = len(vals)
+        if n == 0:
+            return pd.Series({"Q1": pd.NA, "Q2": pd.NA, "Q3": pd.NA})
+        if n >= 5:
+            return pd.Series({
+                "Q1": float(vals[1]),
+                "Q2": float(vals[2]),
+                "Q3": float(vals[3]),
+            })
+        s = pd.Series(vals, dtype=float)
+        return pd.Series({
+            "Q1": float(s.quantile(0.25, interpolation="linear")),
+            "Q2": float(s.quantile(0.50, interpolation="linear")),
+            "Q3": float(s.quantile(0.75, interpolation="linear")),
+        })
+
     if not hist.empty and hist["Casos_Hist"].notna().any():
-        cuartiles = (
-            hist.groupby("Semana")["Casos_Hist"]
-            .quantile([0.25, 0.50, 0.75])
-            .unstack()
-            .reset_index()
-            .rename(columns={0.25: "Q1", 0.50: "Q2", 0.75: "Q3"})
-        )
+        cuartiles = hist.groupby("Semana")["Casos_Hist"].apply(_umbrales_semana).unstack().reset_index()
     else:
         cuartiles = pd.DataFrame({"Semana": list(range(1, 53)), "Q1": pd.NA, "Q2": pd.NA, "Q3": pd.NA})
 
@@ -370,28 +422,23 @@ def construir_canal_endemico(
     canal["Casos_Actuales"] = pd.to_numeric(canal["Casos_Actuales"], errors="coerce")
     canal["Observaciones"] = canal["Observaciones"].fillna("").astype(str)
 
-    max_ref = max(
-        float(canal["Q3"].max() or 0),
-        float(canal["Casos_Actuales"].max() or 0),
-        float(hist["Casos_Hist"].max() if not hist.empty and hist["Casos_Hist"].notna().any() else 0),
-        10.0,
-    )
-    techo = max_ref * 1.15
+    q1_num = canal["Q1"].fillna(0)
+    q2_num = canal["Q2"].fillna(0)
+    q3_num = canal["Q3"].fillna(0)
 
-    canal["Zona_Exito"] = canal["Q1"].fillna(0)
-    canal["Zona_Seguridad"] = (canal["Q2"] - canal["Q1"]).clip(lower=0).fillna(0)
-    canal["Zona_Alarma"] = (canal["Q3"] - canal["Q2"]).clip(lower=0).fillna(0)
-    canal["Zona_Epidemia"] = (techo - canal["Q3"]).clip(lower=5).fillna(5)
+    canal["Z_Exito"] = q1_num
+    canal["Z_Seguridad"] = q1_num + q2_num
+    canal["Z_Alerta"] = q1_num + q2_num + q3_num
 
     def _clasificar(fila):
         casos = fila["Casos_Actuales"]
         if pd.isna(casos):
             return None
-        if pd.notna(fila["Q3"]) and casos > fila["Q3"]:
+        if pd.notna(fila["Z_Alerta"]) and casos > fila["Z_Alerta"]:
             return "Epidemia"
-        if pd.notna(fila["Q2"]) and casos > fila["Q2"]:
+        if pd.notna(fila["Z_Seguridad"]) and casos > fila["Z_Seguridad"]:
             return "Alarma"
-        if pd.notna(fila["Q1"]) and casos > fila["Q1"]:
+        if pd.notna(fila["Z_Exito"]) and casos > fila["Z_Exito"]:
             return "Seguridad"
         return "Éxito"
 
@@ -455,7 +502,6 @@ except Exception as e:
     st.error(f"No se pudo conectar con la fuente de datos o leer '{HOJA_REGISTRO}'. Detalle: {e}")
     st.stop()
 
-# Solo incluir gestiones que tengan al menos un dato cargado en alguna patología
 cols_patologias = [info["col"] for info in PATOLOGIAS.values()]
 df_con_datos = df_maestro[df_maestro[cols_patologias].notna().any(axis=1)]
 anios_disponibles = sorted(df_con_datos["Anio"].unique().tolist(), reverse=True)
@@ -515,8 +561,8 @@ if not ult_reporte.empty:
     ult_sem = int(ultima_fila["Semana"])
     ult_casos = int(round(ultima_fila["Casos_Actuales"]))
     ult_clasif = str(ultima_fila.get("Clasificacion") or "—")
-    ult_q2 = ultima_fila.get("Q2", None)
-    ult_q3 = ultima_fila.get("Q3", None)
+    ult_q2 = ultima_fila.get("Z_Seguridad", None)
+    ult_q3 = ultima_fila.get("Z_Alerta", None)
 else:
     ult_sem, ult_casos, ult_clasif = 0, 0, "Sin registro"
     ult_q2, ult_q3 = None, None
@@ -561,7 +607,7 @@ if ult_sem > 0:
             "reflejando un comportamiento favorable en el periodo evaluado."
         )
 
-    q1_val = int(round(ultima_fila["Q1"])) if pd.notna(ultima_fila.get("Q1")) else None
+    q1_val = int(round(ultima_fila["Z_Exito"])) if pd.notna(ultima_fila.get("Z_Exito")) else None
     q2_val = int(round(ult_q2)) if pd.notna(ult_q2) else None
     q3_val = int(round(ult_q3)) if pd.notna(ult_q3) else None
 
@@ -619,8 +665,8 @@ semanas_transcurridas = len(datos[datos["Casos_Actuales"].notna()]["Semana"].dro
 semanas_sobre_seguridad = len(
     datos[
         datos["Casos_Actuales"].notna()
-        & datos["Q2"].notna()
-        & (datos["Casos_Actuales"] > datos["Q2"])
+        & datos["Z_Seguridad"].notna()
+        & (datos["Casos_Actuales"] > datos["Z_Seguridad"])
     ]["Semana"].dropna().unique()
 )
 promedio_semanal = (
@@ -673,41 +719,76 @@ with c4:
         unsafe_allow_html=True,
     )
 
-# --- CANAL ENDÉMICO (ESTÁTICO Y DE FÁCIL LECTURA) ---
-st.markdown(f'<div class="section-title">Canal endémico — {patologia} ({anio_seleccionado})</div>', unsafe_allow_html=True)
+# --- CANAL ENDÉMICO (ESCALA AUTOMÁTICA EN EJE Y SEGÚN PATOLOGÍA) ---
+st.markdown(
+    f'<div class="section-title">Fig. 1: CANAL ENDÉMICO DE {patologia.upper()}, SSU LA PAZ, GESTIÓN {anio_seleccionado}</div>',
+    unsafe_allow_html=True,
+)
+
+max_y = max(
+    float(datos["Z_Alerta"].max() or 0.0),
+    float(datos["Casos_Actuales"].max() or 0.0),
+)
+techo_eje_y, paso_eje_y = _calcular_escala_eje_y(max_y)
 
 fig = go.Figure()
-zonas = [
-    ("Zona_Exito", "Éxito", "#6EE7B7"),
-    ("Zona_Seguridad", "Seguridad", "#FDE047"),
-    ("Zona_Alarma", "Alarma", "#FDBA74"),
-    ("Zona_Epidemia", "Epidemia", "#FCA5A5"),
-]
 
-for campo, nombre, color in zonas:
-    fig.add_trace(
-        go.Scatter(
-            x=datos["Semana"],
-            y=datos[campo],
-            name=nombre,
-            mode="lines",
-            stackgroup="canal",
-            line=dict(width=0),
-            fillcolor=color,
-            hoverinfo="skip",
-            hovertemplate=None,
-        )
+fig.add_trace(
+    go.Scatter(
+        x=datos["Semana"],
+        y=datos["Z_Alerta"],
+        name="Z. ALERTA",
+        mode="lines",
+        line=dict(color="#F97316", width=1.6),
+        fill="tozeroy",
+        fillcolor="rgba(251, 146, 60, 0.35)",
+        hoverinfo="skip",
+        hovertemplate=None,
     )
+)
+
+fig.add_trace(
+    go.Scatter(
+        x=datos["Semana"],
+        y=datos["Z_Seguridad"],
+        name="Z. SEGURIDAD",
+        mode="lines",
+        line=dict(color="#EAB308", width=1.6),
+        fill="tozeroy",
+        fillcolor="rgba(253, 224, 71, 0.55)",
+        hoverinfo="skip",
+        hovertemplate=None,
+    )
+)
+
+fig.add_trace(
+    go.Scatter(
+        x=datos["Semana"],
+        y=datos["Z_Exito"],
+        name="Z. ÉXITO",
+        mode="lines",
+        line=dict(color="#84CC16", width=1.6),
+        fill="tozeroy",
+        fillcolor="rgba(163, 230, 53, 0.50)",
+        hoverinfo="skip",
+        hovertemplate=None,
+    )
+)
 
 fig.add_trace(
     go.Scatter(
         x=datos["Semana"],
         y=datos["Casos_Actuales"],
-        name=f"Casos {anio_seleccionado}",
+        name=f"G- {anio_seleccionado}",
         mode="lines+markers",
         connectgaps=False,
-        line=dict(color="#0F172A", width=4),
-        marker=dict(size=8.5, color="#1D4ED8", line=dict(color="#FFFFFF", width=1.6)),
+        line=dict(color="#0099FF", width=3),
+        marker=dict(
+            symbol="diamond",
+            size=8.5,
+            color="#0099FF",
+            line=dict(color="#0055AA", width=1.2),
+        ),
         hovertemplate="<b>Semana epidemiológica: %{x}</b><br>Cantidad de casos: %{y:.0f}<extra></extra>",
     )
 )
@@ -715,43 +796,51 @@ fig.add_trace(
 fig.update_layout(
     dragmode=False,
     xaxis=dict(
-        title=dict(text="Semana epidemiológica", font=dict(size=16, color="#0F172A")),
-        tickfont=dict(size=14, color="#0F172A"),
+        title=dict(text="SEMANAS EPIDEMIOLOGICAS", font=dict(size=14, color="#0F172A", family="Arial")),
+        tickfont=dict(size=11.5, color="#0F172A"),
         tickmode="linear",
-        dtick=2 if (rango_semanas[1] - rango_semanas[0]) <= 20 else 5,
-        range=[rango_semanas[0], rango_semanas[1]],
+        tick0=rango_semanas[0],
+        dtick=1,
+        tickangle=-90 if (rango_semanas[1] - rango_semanas[0]) >= 25 else 0,
+        range=[rango_semanas[0] - 0.3, rango_semanas[1] + 0.3],
+        fixedrange=True,
+        showgrid=False,
+        zeroline=True,
+        zerolinecolor="#94A3B8",
+        zerolinewidth=1,
+    ),
+    yaxis=dict(
+        title=dict(text="NRO DE CASOS", font=dict(size=14, color="#0F172A", family="Arial")),
+        tickfont=dict(size=12, color="#0F172A"),
+        tickmode="linear",
+        tick0=0,
+        dtick=paso_eje_y,
+        range=[0, techo_eje_y],
         fixedrange=True,
         showgrid=True,
         gridcolor="#E2E8F0",
-    ),
-    yaxis=dict(
-        title=dict(text="Número de casos", font=dict(size=16, color="#0F172A")),
-        tickfont=dict(size=14, color="#0F172A"),
-        fixedrange=True,
-        showgrid=True,
-        gridcolor="#CBD5E1",
-        rangemode="tozero",
+        zeroline=True,
+        zerolinecolor="#94A3B8",
+        zerolinewidth=1,
     ),
     legend=dict(
         orientation="h",
-        yanchor="bottom",
-        y=1.03,
-        xanchor="right",
-        x=1,
-        font=dict(size=14.5, color="#0F172A"),
-        bgcolor="#F8FAFC",
-        bordercolor="#CBD5E1",
-        borderwidth=1,
+        yanchor="top",
+        y=-0.22,
+        xanchor="center",
+        x=0.5,
+        font=dict(size=12.5, color="#0F172A"),
+        bgcolor="rgba(255,255,255,0)",
         itemclick=False,
         itemdoubleclick=False,
     ),
-    hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#0F172A", font=dict(size=18, color="#0F172A")),
+    hoverlabel=dict(bgcolor="#FFFFFF", bordercolor="#0F172A", font=dict(size=15, color="#0F172A")),
     plot_bgcolor="#FFFFFF",
     paper_bgcolor="#FFFFFF",
-    font=dict(color="#0F172A", size=14),
+    font=dict(color="#0F172A", size=12),
     hovermode="closest",
-    height=490,
-    margin=dict(l=30, r=30, t=58, b=30),
+    height=510,
+    margin=dict(l=55, r=25, t=25, b=95),
 )
 
 st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -766,7 +855,7 @@ datos_anio = datos[datos["Casos_Actuales"].notna()].copy()
 datos_anio["Etiqueta_SE"] = datos_anio["Semana"].apply(lambda s: f"SE {int(s):02d}")
 datos_anio["Casos_Entero"] = datos_anio["Casos_Actuales"].round(0).astype(int)
 
-max_q2_vis = float(datos_anio["Q2"].max()) if mostrar_mediana and not datos_anio.empty and datos_anio["Q2"].notna().any() else 0.0
+max_q2_vis = float(datos_anio["Z_Seguridad"].max()) if mostrar_mediana and not datos_anio.empty and datos_anio["Z_Seguridad"].notna().any() else 0.0
 max_val_barras = max(int(datos_anio["Casos_Entero"].max()) if not datos_anio.empty else 10, int(round(max_q2_vis)))
 
 fig_barras = go.Figure()
@@ -783,16 +872,16 @@ fig_barras.add_trace(
     )
 )
 
-if mostrar_mediana and not datos_anio.empty and datos_anio["Q2"].notna().any():
+if mostrar_mediana and not datos_anio.empty and datos_anio["Z_Seguridad"].notna().any():
     fig_barras.add_trace(
         go.Scatter(
             x=datos_anio["Etiqueta_SE"],
-            y=datos_anio["Q2"].round(1),
-            name="Mediana histórica (Q2)",
+            y=datos_anio["Z_Seguridad"].round(1),
+            name="Referencia Seguridad (Q1+Q2)",
             mode="lines+markers",
             line=dict(color="#D97706", width=3.2, dash="dash"),
             marker=dict(size=7.5, color="#D97706"),
-            hovertemplate="<b>%{x}</b><br>Mediana Q2: %{y:.1f}<extra></extra>",
+            hovertemplate="<b>%{x}</b><br>Seguridad (Q1+Q2): %{y:.1f}<extra></extra>",
         )
     )
 
@@ -892,30 +981,28 @@ csv_bytes = tabla_detalle.to_csv(index=False).encode("utf-8-sig")
 buffer_excel = io.BytesIO()
 with pd.ExcelWriter(buffer_excel, engine="openpyxl") as writer:
     tabla_detalle.to_excel(writer, index=False, sheet_name="Datos_Filtrados")
-excel_bytes = buffer_excel.getvalue()
+buffer_excel.seek(0)
 
-d1, d2, _ = st.columns([1, 1, 2])
-with d1:
+col_dl1, col_dl2 = st.columns(2, gap="medium")
+with col_dl1:
     st.download_button(
         label="Descargar CSV",
         data=csv_bytes,
         file_name=f"{nombre_base}.csv",
         mime="text/csv",
-        use_container_width=True,
     )
-with d2:
+with col_dl2:
     st.download_button(
         label="Descargar Excel (.xlsx)",
-        data=excel_bytes,
+        data=buffer_excel.getvalue(),
         file_name=f"{nombre_base}.xlsx",
         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        use_container_width=True,
     )
 
 st.markdown(
-    """
+    f"""
 <div class="footer-institucional">
-    Sala Situacional de Salud · Vigilancia Epidemiológica basada en canal endémico quinquenal (cuartiles Q1, Q2 y Q3).
+    Sala Situacional de Salud · Vigilancia Epidemiológica ({codigo_pat}) · Gestión {anio_seleccionado}
 </div>
 """,
     unsafe_allow_html=True,
